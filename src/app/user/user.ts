@@ -1,4 +1,5 @@
 import { Component ,EventEmitter,Input,Output} from '@angular/core';
+
 interface User  {
   id:string,
   name:string;
@@ -12,11 +13,9 @@ interface User  {
   templateUrl: './user.html',
 })
 
-
-
 export class UserComponent {
   @Input({required: true}) user!: User
-  
+  @Input({required:true}) select:boolean = false
   @Output() selected = new EventEmitter<string>()
 
   get userImage(){

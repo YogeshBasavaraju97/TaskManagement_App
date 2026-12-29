@@ -1,42 +1,50 @@
 import { Component, Input } from '@angular/core';
-import { TaskComponent } from './task/task';
+import { TaskComponent } from '../task/task';
+import { filter } from 'rxjs/internal/operators/filter';
+import {NewTaskComponent} from './new-task/new-task'
+import { NewTaskData } from './new-task/new-task';
 
 @Component({
-  imports: [TaskComponent],
+  imports: [TaskComponent, NewTaskComponent],
   selector: 'app-tasks',
   styleUrl: './tasks.css',
   templateUrl: './tasks.html',
 })
 export class TasksComponent {
  @Input({ required: true }) userId!: string;
-  @Input({ required: true }) name!: string;
-  tasks = [
-    {
-      id: 't1',
-      userId: 'u1',
-      title: 'Master Angular',
-      summary:
-        'Learn all the basic and advanced features of Angular & how to apply them.',
-      dueDate: '2025-12-31',
-    },
-    {
-      id: 't2',
-      userId: 'u3',
-      title: 'Build first prototype',
-      summary: 'Build a first prototype of the online shop website',
-      dueDate: '2024-05-31',
-    },
-    {
-      id: 't3',
-      userId: 'u3',
-      title: 'Prepare issue template',
-      summary:
-        'Prepare and describe an issue template which will help with project management',
-      dueDate: '2024-06-15',
-    },
-  ];
+ @Input({ required: true }) name!: string;
+ isAddingTask = false;
+  
 
   get selectedUserTasks() {
     return this.tasks.filter((task) => task.userId === this.userId);
   }
+   onCancelAddTask(){
+    this.isAddingTask = false
+   }
+  onTaskCompletion(id: string) {
+    this.tasks = this.tasks.filter((task) => task.id!== id);
+  }
+
+  onStartAddTask(){
+    this.isAddingTask = true
+  }
+
+
+  onAddTask(NewTaskData:NewTaskData){
+    if (!NewTaskData?.title?.trim() || !NewTaskData?.summary?.trim() || !NewTaskData?.dueDate) {
+      return
+    }
+
+    console.log(NewTaskData)
+    this.tasks.unshift({
+      id: Math.random().toString(),
+      userId:this.userId,
+      title:NewTaskData.title.trim(),
+      summary:NewTaskData.summary.trim(),
+      dueDate:NewTaskData.dueDate
+    })
+    this.isAddingTask = false
+  }
+
 }
